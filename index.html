@@ -253,6 +253,7 @@
             <th style="min-width:150px">Descripción</th>
             <th style="min-width:80px">Medio</th>
             <th style="min-width:85px">Último Cont.</th>
+            <th style="min-width:85px">1ª Fecha Cont.</th>
             <th style="min-width:70px">Tipología</th>
             <th style="min-width:70px">Precio (UF)</th>
             <th style="min-width:75px">Forma Pago</th>
@@ -297,6 +298,7 @@ function addRow(d){
     '<td><textarea rows="2">' + e(d.descripcion) + '</textarea></td>' +
     '<td><input type="text" value="' + e(d.medio) + '"></td>' +
     '<td><input type="text" value="' + e(d.ultimo_cont) + '"></td>' +
+    '<td><input type="text" value="' + e(d.fecha_1cont) + '"></td>' +
     '<td><input type="text" value="' + e(d.tipologia) + '"></td>' +
     '<td><input type="text" value="' + e(d.precio) + '"></td>' +
     '<td><input type="text" value="' + e(d.forma_pago) + '"></td>' +
@@ -320,9 +322,9 @@ function collectData(){
     const f = tr.querySelectorAll('input,textarea,select');
     contacts.push({
       nombre: f[0].value, descripcion: f[1].value, medio: f[2].value,
-      ultimo_cont: f[3].value, tipologia: f[4].value, precio: f[5].value,
-      forma_pago: f[6].value, desc: f[7].value, interes: f[8].value,
-      observaciones: f[9].value,
+      ultimo_cont: f[3].value, fecha_1cont: f[4].value, tipologia: f[5].value, precio: f[6].value,
+      forma_pago: f[7].value, desc: f[8].value, interes: f[9].value,
+      observaciones: f[10].value,
     });
   });
   return {
@@ -400,11 +402,11 @@ function generatePDF(){
     y = doc.lastAutoTable.finalY + 4;
 
     // ── Contacts table ───────────────────────────
-    const colHeaders = ['NOMBRE','DESCRIPCIÓN','MEDIO','ÚLTIMO CONT.','TIPOLOGÍA','PRECIO (UF)','F. PAGO','DESC.','INTERÉS','OBSERVACIONES'];
-    const colW = [28, 42, 20, 22, 18, 18, 16, 12, 14, 82];
+    const colHeaders = ['NOMBRE','DESCRIPCIÓN','MEDIO','ÚLTIMO CONT.','1ª FECHA CONT.','TIPOLOGÍA','PRECIO (UF)','F. PAGO','DESC.','INTERÉS','OBSERVACIONES'];
+    const colW = [28, 42, 20, 22, 20, 18, 18, 16, 12, 14, 62];
 
     const bodyRows = d.contacts.map(c => [
-      c.nombre, c.descripcion, c.medio, c.ultimo_cont,
+      c.nombre, c.descripcion, c.medio, c.ultimo_cont, c.fecha_1cont,
       c.tipologia, c.precio, c.forma_pago, c.desc, c.interes, c.observaciones
     ]);
 
@@ -421,7 +423,7 @@ function generatePDF(){
       tableLineColor: [200,200,200],
       tableLineWidth: 0.1,
       didParseCell: function(data) {
-        if(data.section === 'body' && data.column.index === 8) {
+        if(data.section === 'body' && data.column.index === 9) {
           const v = String(data.cell.raw||'').toLowerCase().trim();
           if(v === 'alto') data.cell.styles.textColor = RED;
           else if(v === 'bajo') data.cell.styles.textColor = ORG;
